@@ -2,6 +2,7 @@ using MesServer.Auth;
 using MesServer.Data;
 using MesServer.Endpoints;
 using MesServer.Logging;
+using MesServer.Plc;
 using MesServer.Polling;
 using MesServer.Services;
 
@@ -23,6 +24,15 @@ builder.Services.AddSingleton<CommState>();
 builder.Services.AddSingleton<CodeRepository>();
 builder.Services.AddSingleton<CodeNameResolver>();
 builder.Services.AddSingleton<ReadingRepository>();
+builder.Services.AddSingleton<PlanRepository>();
+builder.Services.AddSingleton<IPlcClient>(sp =>
+{
+    var c = sp.GetRequiredService<IConfiguration>();
+    return new ModbusPlcClient(
+        c["Plc:Host"] ?? "127.0.0.1",
+        c.GetValue("Plc:Port", 502),
+        TimeSpan.FromMilliseconds(c.GetValue("Plc:TimeoutMs", 3000)));
+});
 
 var app = builder.Build();
 
@@ -32,6 +42,7 @@ app.UseMiddleware<SessionMiddleware>();
 app.MapAuthEndpoints();
 app.MapLatestEndpoints();
 app.MapCodeEndpoints();
+app.MapPlanEndpoints();
 
 app.Run();
 

@@ -110,6 +110,40 @@ public class ModbusHostTests : IDisposable
     }
 
     [Fact]
+    public void Invalid_settings_write_is_rejected_and_registers_keep_previous_values()
+    {
+        var host = StartHost();
+        var master = Connect();
+        master.WriteSingleRegister(Unit, Reg.N, 2); // 유효한 설정 → settings.json 생성
+        var settingsPath = Path.Combine(_dir, "settings.json");
+        var savedBefore = File.ReadAllText(settingsPath);
+
+        Assert.Throws<SlaveException>(() => master.WriteMultipleRegisters(Unit, Reg.M, new ushort[] { 0, 0 }));
+        Assert.Throws<SlaveException>(() => master.WriteSingleRegister(Unit, Reg.N, 0));
+        Assert.Throws<SlaveException>(() => master.WriteSingleRegister(Unit, Reg.TargetSpm, 60001));
+
+        Assert.Equal(new ushort[] { 2, 5, 1 }, master.ReadHoldingRegisters(Unit, Reg.N, 3));
+        Assert.Equal(60, master.ReadHoldingRegisters(Unit, Reg.TargetSpm, 1)[0]);
+        Assert.Equal(savedBefore, File.ReadAllText(settingsPath));
+        host.TickOnce(); // 0 나누기 없이 진행
+        Assert.Equal(120, master.ReadHoldingRegisters(Unit, Reg.CurrentSpm, 1)[0]);
+    }
+
+    [Fact]
+    public void Plan_write_that_fails_to_save_is_rejected_and_registers_match_engine()
+    {
+        StartHost();
+        var master = Connect();
+        Directory.CreateDirectory(Path.Combine(_dir, "plan.json")); // 파일 자리에 폴더 → 저장 실패
+        var plan = new[] { new PlanRow(0, 1440, 3, 700) };
+
+        Assert.Throws<SlaveException>(() => master.WriteMultipleRegisters(Unit, Reg.PlanCount, PlanCodec.Encode(plan)));
+
+        Assert.Equal(PlanCodec.Encode(DefaultPlan.Rows), master.ReadHoldingRegisters(Unit, Reg.PlanCount, PlanCodec.BlockLength));
+        Assert.Equal(new ushort[] { 1, 1, 2, 0, 1, 60, 60, 5000 }, master.ReadHoldingRegisters(Unit, 0, 8));
+    }
+
+    [Fact]
     public void Restart_loads_saved_plan_and_settings()
     {
         StartHost();

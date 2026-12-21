@@ -55,7 +55,7 @@ public sealed class ModbusHost : IDisposable
         _listenTask = _network.ListenAsync(_cts.Token);
 
         if (_tickInterval != Timeout.InfiniteTimeSpan)
-            _timer = new Timer(_ => TickOnce(), null, _tickInterval, _tickInterval);
+            _timer = new Timer(_ => SafeTick(), null, _tickInterval, _tickInterval);
     }
 
     /// <summary>엔진 1초 진행 후 스냅샷을 레지스터 0~7에 반영.</summary>
@@ -65,6 +65,16 @@ public sealed class ModbusHost : IDisposable
         {
             _engine.Tick();
             MirrorSnapshot();
+        }
+    }
+
+    /// <summary>타이머 콜백: 틱 실패가 프로세스를 죽이지 않도록 잡아서 콘솔에 남긴다.</summary>
+    private void SafeTick()
+    {
+        try { TickOnce(); }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] tick failed: {ex.Message}");
         }
     }
 
@@ -110,24 +120,57 @@ public sealed class ModbusHost : IDisposable
                 // ③ 0~5, 7 및 그 밖의 주소: 저장하지 않음(값 유지)
             }
 
-            if (plan)
+            var newSettings = new PlcSettings(_regs[Reg.N], _regs[Reg.M], _regs[Reg.K], _regs[Reg.TargetSpm]);
+            if (settings && !IsValid(newSettings))
             {
-                var block = new ushort[PlanCodec.BlockLength];
-                Array.Copy(_regs, Reg.PlanCount, block, 0, block.Length);
-                _engine.ApplyPlan(PlanCodec.Decode(block));
-                _store.SavePlan(_engine.Plan);
-                MirrorPlan();
+                // 범위 밖 설정은 적용하지 않고 레지스터를 엔진 값으로 되돌린 뒤 예외 응답(03).
+                RestoreFromEngine();
+                throw new InvalidModbusRequestException(SlaveExceptionCodes.IllegalDataValue);
             }
 
-            if (settings)
+            try
             {
-                _engine.ApplySettings(new PlcSettings(_regs[Reg.N], _regs[Reg.M], _regs[Reg.K], _regs[Reg.TargetSpm]));
-                _store.SaveSettings(_engine.Settings);
-                MirrorSettings();
-            }
+                if (plan)
+                {
+                    var block = new ushort[PlanCodec.BlockLength];
+                    Array.Copy(_regs, Reg.PlanCount, block, 0, block.Length);
+                    var rows = PlanCodec.Decode(block);
+                    _store.SavePlan(rows); // 저장 먼저: 저장 실패 시 엔진은 이전 상태 그대로
+                    _engine.ApplyPlan(rows);
+                    MirrorPlan();
+                }
 
-            if (plan || settings) MirrorSnapshot();
+                if (settings)
+                {
+                    _store.SaveSettings(newSettings);
+                    _engine.ApplySettings(newSettings);
+                    MirrorSettings();
+                }
+
+                if (plan || settings) MirrorSnapshot();
+            }
+            catch (Exception ex)
+            {
+                // 적용·저장 실패(예: 파일 IO): 레지스터가 엔진과 어긋나지 않게 되돌리고 예외 응답(04).
+                RestoreFromEngine();
+                Console.Error.WriteLine($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] write {start}+{points.Length} failed: {ex.Message}");
+                throw new InvalidModbusRequestException(SlaveExceptionCodes.SlaveDeviceFailure, ex);
+            }
         }
+    }
+
+    /// <summary>Global Constraints 입력 범위: N 1~1000, M·K 1~1440, 목표 SPM 1~60,000.</summary>
+    private static bool IsValid(PlcSettings s) =>
+        s.N is >= 1 and <= 1000 &&
+        s.M is >= 1 and <= 1440 &&
+        s.K is >= 1 and <= 1440 &&
+        s.TargetSpm is >= 1 and <= 60000;
+
+    private void RestoreFromEngine()
+    {
+        MirrorPlan();
+        MirrorSettings();
+        MirrorSnapshot();
     }
 
     private void MirrorPlan() =>

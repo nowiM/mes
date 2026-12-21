@@ -75,12 +75,13 @@ describe('Login', () => {
   });
 
   it('Unauthorized_event_returns_to_login_with_만료_message', async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(res(200, { userId: 'admin' }))
-      .mockResolvedValueOnce(res(401, { message: 'expired' }));
+    let expired = false;
+    const fetchMock = vi.fn(async (url: string) =>
+      url === '/api/auth/login' || !expired ? res(200, { userId: 'admin' }) : res(401, { message: 'expired' }),
+    );
     await login(fetchMock);
     await screen.findByRole('heading', { name: '모니터링' });
+    expired = true;
     await act(async () => {
       await api('GET', '/api/equipment/latest').catch(() => undefined);
     });
@@ -89,16 +90,16 @@ describe('Login', () => {
   });
 
   it('Logout_returns_to_login_without_만료_message', async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(res(200, { userId: 'admin' }))
-      .mockRejectedValueOnce(new TypeError('down'));
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url === '/api/auth/logout') throw new TypeError('down');
+      return res(200, url === '/api/auth/login' ? { userId: 'admin' } : {});
+    });
     const user = await login(fetchMock);
     await screen.findByRole('heading', { name: '모니터링' });
     await user.click(screen.getByRole('button', { name: '로그아웃' }));
     expect(await screen.findByLabelText('ID')).toBeInTheDocument();
     expect(screen.queryByText('로그인이 만료되었습니다.')).toBeNull();
-    expect(fetchMock.mock.calls[1][0]).toBe('/api/auth/logout');
+    expect(fetchMock.mock.calls.map((c) => c[0])).toContain('/api/auth/logout');
   });
 
   it('Navigation_switches_placeholder_pages', async () => {

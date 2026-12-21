@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, setUnauthorizedHandler } from './api/client';
 import Login from './pages/Login';
+import Monitor from './pages/Monitor';
 import NavBar, { MENU, type PageKey } from './components/NavBar';
 
 const EXPIRED = '로그인이 만료되었습니다.';
 
-// Placeholder pages: later tasks (20~23) replace these with real screens.
+// Placeholder pages: later tasks (21~23) replace these with real screens.
 function Placeholder({ page }: { page: PageKey }) {
   const label = MENU.find((m) => m.key === page)!.label;
   return <h2>{label}</h2>;
@@ -59,7 +60,7 @@ export default function App() {
     <div>
       <NavBar current={page} onSelect={setPage} onLogout={logout} />
       <main>
-        <Placeholder page={page} />
+        {page === 'monitor' ? <Monitor /> : <Placeholder page={page} />}
       </main>
     </div>
   );

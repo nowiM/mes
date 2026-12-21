@@ -7,3 +7,4 @@ log/
 ~$*
 plc-data/
 dist/
+*.tsbuildinfo

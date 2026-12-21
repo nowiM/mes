@@ -79,6 +79,22 @@ describe('Monitor', () => {
     expect(screen.queryByText('통신 끊김')).not.toBeInTheDocument();
   });
 
+  it('No_data_yet_shows_통신_끊김_after_failed_first_fetch', async () => {
+    await mount(vi.fn().mockRejectedValue(new TypeError('network')));
+    expect(screen.getByText('통신 끊김')).toBeInTheDocument();
+    expect(text('equipment')).toBe('-');
+  });
+
+  it('Later_failure_keeps_previous_commStatus_OK_without_통신_끊김', async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(res(200, base)).mockRejectedValueOnce(new TypeError('network'));
+    await mount(fetchMock);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10000);
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText('통신 끊김')).not.toBeInTheDocument();
+  });
+
   it('Before_first_reception_all_dash_and_통신_끊김', async () => {
     const body = {
       equipmentName: null, currentProductName: null, nextProductName: null, productionQty: null,

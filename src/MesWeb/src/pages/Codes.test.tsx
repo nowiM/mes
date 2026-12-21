@@ -54,7 +54,7 @@ describe('Codes', () => {
     expect(rows).toHaveLength(4);
     expect(within(rows[1]).getAllByRole('cell').map((c) => c.textContent).slice(0, 4)).toEqual(['설비', '1', '1500T', '-']);
     expect(within(rows[2]).getAllByRole('cell').map((c) => c.textContent).slice(0, 4)).toEqual(['제품', '1', 'NE FR DR INR', 'PN-0001']);
-    expect(within(rows[3]).getAllByRole('cell').map((c) => c.textContent).slice(0, 4)).toEqual(['제품', '9', '-', '-']);
+    expect(within(rows[3]).getAllByRole('cell').map((c) => c.textContent).slice(0, 4)).toEqual(['제품', '9', '미등록(9)', '-']);
   });
 
   it('Create_without_name_allowed', async () => {

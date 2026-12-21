@@ -45,7 +45,7 @@ export default function Monitor() {
   return (
     <section>
       <h2>모니터링</h2>
-      {data?.commStatus === 'DOWN' && <p role="alert">통신 끊김</p>}
+      {(data === null || data.commStatus === 'DOWN') && <p role="alert">통신 끊김</p>}
       <dl>
         <dt>설비명</dt>
         <dd data-testid="equipment">{str(data?.equipmentName ?? null)}</dd>

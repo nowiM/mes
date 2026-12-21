@@ -61,6 +61,55 @@ describe('Plan', () => {
     expect(screen.getAllByRole('option', { name: 'NE FR DR INR' })).toHaveLength(2);
   });
 
+  it('Save_and_add_disabled_until_loaded', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (path: string) => {
+        await gate;
+        return path.startsWith('/api/codes') ? res(200, products) : res(200, plan);
+      }),
+    );
+    render(<Plan />);
+    expect(screen.getByRole('button', { name: '저장' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: '행 추가' })).toBeDisabled();
+    release();
+    await screen.findByLabelText('시작 1');
+    await waitFor(() => expect(screen.getByRole('button', { name: '저장' })).toBeEnabled());
+    expect(screen.getByRole('button', { name: '행 추가' })).toBeEnabled();
+  });
+
+  it('Failed_initial_load_keeps_save_disabled_and_sends_no_put', async () => {
+    const calls: Call[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (path: string, init?: RequestInit) => {
+        calls.push({ method: init?.method ?? 'GET', path });
+        if (path.startsWith('/api/codes')) return res(200, products);
+        return res(500, { message: 'x' });
+      }),
+    );
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const user = userEvent.setup();
+    render(<Plan />);
+    expect(await screen.findByText('계획을 불러오지 못했습니다.')).toBeInTheDocument();
+    const save = screen.getByRole('button', { name: '저장' });
+    expect(save).toBeDisabled();
+    expect(screen.getByRole('button', { name: '행 추가' })).toBeDisabled();
+    await user.click(save);
+    expect(confirm).not.toHaveBeenCalled();
+    expect(puts(calls)).toHaveLength(0);
+  });
+
+  it('Unknown_product_code_shows_미등록_option', async () => {
+    setup({ rows: [{ start: '09:00', end: '12:00', productCode: 7, targetQty: 10 }] });
+    await mount();
+    const select = screen.getByLabelText('제품 1');
+    expect(select).toHaveValue('7');
+    expect(screen.getByRole('option', { name: '미등록(7)' })).toBeInTheDocument();
+  });
+
   it('Add_row_disabled_at_12', async () => {
     const rows = Array.from({ length: 11 }, (_, i) => ({ start: `${String(i).padStart(2, '0')}:00`, end: `${String(i).padStart(2, '0')}:30`, productCode: 0, targetQty: 0 }));
     setup({ rows });

@@ -38,6 +38,7 @@ export default function Plan() {
   const [pageError, setPageError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const savingRef = useRef(false);
 
   useEffect(() => {
@@ -51,6 +52,7 @@ export default function Plan() {
         if (!alive) return;
         setProducts(codes);
         setRows(toRows(plan));
+        setLoaded(true);
       } catch {
         if (alive) setPageError('계획을 불러오지 못했습니다.');
       }
@@ -77,7 +79,7 @@ export default function Plan() {
   }
 
   async function save() {
-    if (savingRef.current) return;
+    if (!loaded || savingRef.current) return;
     setSuccess(false);
     setPageError(null);
     setRowErrors({});
@@ -180,6 +182,9 @@ export default function Plan() {
                     }}
                   >
                     <option value="0">비생산</option>
+                    {r.productCode !== 0 && !products.some((p) => p.codeValue === r.productCode) && (
+                      <option value={String(r.productCode)}>{`미등록(${r.productCode})`}</option>
+                    )}
                     {products.map((p) => (
                       <option key={p.codeValue} value={String(p.codeValue)}>
                         {p.name ?? `미등록(${p.codeValue})`}
@@ -207,10 +212,10 @@ export default function Plan() {
           })}
         </tbody>
       </table>
-      <button type="button" onClick={addRow} disabled={rows.length >= MAX_ROWS}>
+      <button type="button" onClick={addRow} disabled={!loaded || rows.length >= MAX_ROWS}>
         행 추가
       </button>
-      <button type="button" onClick={() => void save()} disabled={saving}>
+      <button type="button" onClick={() => void save()} disabled={!loaded || saving}>
         저장
       </button>
       {pageError && <p role="alert">{pageError}</p>}

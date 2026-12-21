@@ -177,7 +177,7 @@ export default function Codes() {
             <tr key={`${item.codeType}-${item.codeValue}`}>
               <td>{TYPE_LABEL[item.codeType] ?? item.codeType}</td>
               <td>{item.codeValue}</td>
-              <td>{item.name ?? '-'}</td>
+              <td>{item.name || `미등록(${item.codeValue})`}</td>
               <td>{item.partNo ?? '-'}</td>
               <td>
                 <button type="button" aria-label={`수정 ${item.codeType} ${item.codeValue}`} onClick={() => startEdit(item)}>

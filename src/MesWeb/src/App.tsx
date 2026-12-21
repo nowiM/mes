@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api, setUnauthorizedHandler } from './api/client';
 import Login from './pages/Login';
 import Monitor from './pages/Monitor';
+import Codes from './pages/Codes';
 import NavBar, { MENU, type PageKey } from './components/NavBar';
 
 const EXPIRED = '로그인이 만료되었습니다.';
@@ -60,7 +61,7 @@ export default function App() {
     <div>
       <NavBar current={page} onSelect={setPage} onLogout={logout} />
       <main>
-        {page === 'monitor' ? <Monitor /> : <Placeholder page={page} />}
+        {page === 'monitor' ? <Monitor /> : page === 'codes' ? <Codes /> : <Placeholder page={page} />}
       </main>
     </div>
   );

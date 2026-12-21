@@ -31,6 +31,7 @@ await app.Services.GetRequiredService<DbInitializer>().InitializeAsync();
 app.UseMiddleware<SessionMiddleware>();
 app.MapAuthEndpoints();
 app.MapLatestEndpoints();
+app.MapCodeEndpoints();
 
 app.Run();
 

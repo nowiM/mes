@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Settings from './Settings';
 
@@ -115,5 +115,39 @@ describe('Settings', () => {
     render(<Settings />);
     expect(await screen.findByText('설정을 불러오지 못했습니다.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '저장' })).toBeDisabled();
+  });
+
+  it('In_flight_disables_save_and_blocks_second_put', async () => {
+    let release!: (r: Response) => void;
+    const calls = setup(() => new Promise<Response>((resolve) => (release = resolve)));
+    const user = await mount();
+    const button = screen.getByRole('button', { name: '저장' });
+    await user.click(button);
+    await waitFor(() => expect(button).toBeDisabled());
+    await user.click(button);
+    expect(puts(calls)).toHaveLength(1);
+    release(res(200, initial));
+    await waitFor(() => expect(button).toBeEnabled());
+    expect(puts(calls)).toHaveLength(1);
+  });
+
+  it('500_shows_generic_failure', async () => {
+    setup(() => res(500, { message: 'boom' }));
+    const user = await mount();
+    await user.click(screen.getByRole('button', { name: '저장' }));
+    expect(await screen.findByText('저장에 실패했습니다.')).toBeInTheDocument();
+    expect(screen.queryByText('저장되었습니다.')).not.toBeInTheDocument();
+  });
+
+  it('Success_shows_values_returned_by_server', async () => {
+    setup(() => res(200, { n: 9, m: 8, k: 7, targetSpm: 600 }));
+    const user = await mount();
+    await fill(user, 'N', '2');
+    await user.click(screen.getByRole('button', { name: '저장' }));
+    expect(await screen.findByText('저장되었습니다.')).toBeInTheDocument();
+    expect(screen.getByLabelText('N')).toHaveValue(9);
+    expect(screen.getByLabelText('M(분)')).toHaveValue(8);
+    expect(screen.getByLabelText('K(분)')).toHaveValue(7);
+    expect(screen.getByLabelText('목표 SPM')).toHaveValue(600);
   });
 });

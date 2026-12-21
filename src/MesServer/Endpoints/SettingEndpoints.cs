@@ -20,7 +20,7 @@ public static class SettingEndpoints
 
         // 요청 본문: { n, m, k, targetSpm } (정수)
         g.MapPut("", async (HttpRequest req, SettingRepository repo, IPlcClient plc,
-            IMesLog log, Func<DateTime> now, CancellationToken ct) =>
+            PlcWriteGate gate, IMesLog log, Func<DateTime> now, CancellationToken ct) =>
         {
             var body = await ReadBody(req);
             if (body.Error is not null) return Results.BadRequest(new { message = body.Error, errors = new[] { body.Error } });
@@ -30,6 +30,7 @@ public static class SettingEndpoints
             if (errors.Count > 0)
                 return Results.BadRequest(new { message = "설정값 검사에 실패했습니다", errors });
 
+            using var _ = await gate.EnterAsync(ct);
             var s = new PlcSettings((ushort)n!.Value, (ushort)m!.Value, (ushort)k!.Value, (ushort)spm!.Value);
             try
             {

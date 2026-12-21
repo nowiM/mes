@@ -26,6 +26,7 @@ builder.Services.AddSingleton<CodeNameResolver>();
 builder.Services.AddSingleton<ReadingRepository>();
 builder.Services.AddSingleton<PlanRepository>();
 builder.Services.AddSingleton<SettingRepository>();
+builder.Services.AddSingleton<PlcWriteGate>();
 builder.Services.AddSingleton<IPlcClient>(sp =>
 {
     var c = sp.GetRequiredService<IConfiguration>();
@@ -40,7 +41,8 @@ var pollingPeriod = TimeSpan.FromMilliseconds(builder.Configuration.GetValue("Po
 var pollingReadTimeout = TimeSpan.FromMilliseconds(builder.Configuration.GetValue("Polling:ReadTimeoutMs", 3000));
 builder.Services.AddSingleton(sp => new Resync(
     sp.GetRequiredService<IPlcClient>(), sp.GetRequiredService<PlanRepository>(),
-    sp.GetRequiredService<SettingRepository>(), sp.GetRequiredService<IMesLog>(), pollingReadTimeout));
+    sp.GetRequiredService<SettingRepository>(), sp.GetRequiredService<IMesLog>(), pollingReadTimeout,
+    sp.GetRequiredService<PlcWriteGate>()));
 if (builder.Configuration.GetValue("Polling:Enabled", true))
 {
     builder.Services.AddHostedService(sp => new PollingWorker(

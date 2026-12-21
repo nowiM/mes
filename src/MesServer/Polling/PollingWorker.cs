@@ -58,7 +58,7 @@ public class PollingWorker : BackgroundService
                 catch (Exception ex)
                 {
                     // 루프는 호스트 종료 말고는 멈추지 않는다.
-                    _log.Write(LogKind.Collector, $"폴링 오류 원인={ex.Message}");
+                    _log.Write(LogKind.Collector, $"폴링 오류 원인={ex.Message.ReplaceLineEndings(" ")}");
                 }
             } while (await timer.WaitForNextTickAsync(stoppingToken));
         }
@@ -82,7 +82,7 @@ public class PollingWorker : BackgroundService
         catch (Exception ex)
         {
             _state.OnFailure();
-            _log.Write(LogKind.Collector, $"폴링 실패 원인={PlcCall.Reason(ex)} 연속={_state.ConsecutiveFailures}");
+            _log.Write(LogKind.Collector, $"폴링 실패 원인={PlcCall.Reason(ex).ReplaceLineEndings(" ")} 연속={_state.ConsecutiveFailures}");
             return;
         }
 
@@ -94,7 +94,7 @@ public class PollingWorker : BackgroundService
         catch (Exception ex)
         {
             // 통신은 됐지만 저장 실패: 상태는 건드리지 않고 재전송도 하지 않는다.
-            _log.Write(LogKind.Collector, $"DB 저장 실패 원인={ex.Message}");
+            _log.Write(LogKind.Collector, $"DB 저장 실패 원인={ex.Message.ReplaceLineEndings(" ")}");
             return;
         }
 

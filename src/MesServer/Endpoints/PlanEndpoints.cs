@@ -19,11 +19,12 @@ public static class PlanEndpoints
 
         // 요청 본문: PlanRowDto JSON 배열 [{start,end,productCode,targetQty}, ...]
         g.MapPut("", async (HttpRequest req, PlanRepository repo, CodeRepository codes, IPlcClient plc,
-            IMesLog log, Func<DateTime> now, CancellationToken ct) =>
+            PlcWriteGate gate, IMesLog log, Func<DateTime> now, CancellationToken ct) =>
         {
             var dtos = await ReadRows(req);
             if (dtos.Error is not null) return Results.BadRequest(new { message = dtos.Error });
 
+            using var _ = await gate.EnterAsync(ct);
             var known = (await codes.ListAsync("PRODUCT")).Select(c => c.CodeValue).ToHashSet();
             var check = new PlanValidator().Check(dtos.Rows!, known);
             if (check.Errors.Count > 0)

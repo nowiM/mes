@@ -14,14 +14,16 @@ public class Resync
     private readonly SettingRepository _settings;
     private readonly IMesLog _log;
     private readonly TimeSpan _timeout;
+    private readonly PlcWriteGate _gate;
 
-    public Resync(IPlcClient plc, PlanRepository plans, SettingRepository settings, IMesLog log, TimeSpan? timeout = null)
+    public Resync(IPlcClient plc, PlanRepository plans, SettingRepository settings, IMesLog log, TimeSpan? timeout = null, PlcWriteGate? gate = null)
     {
         _plc = plc;
         _plans = plans;
         _settings = settings;
         _log = log;
         _timeout = timeout ?? PollingWorker.DefaultReadTimeout;
+        _gate = gate ?? new PlcWriteGate();
     }
 
     /// <summary>모두 성공하면 true. 실패하면 원인을 로그에 남기고 false(호출자가 다음 성공 폴링에서 다시 시도).</summary>
@@ -29,6 +31,7 @@ public class Resync
     {
         try
         {
+            using var _ = await _gate.EnterAsync(ct);
             var plan = await _plans.GetAsync();
             await PlcCall.RunAsync(t => _plc.WritePlanAsync(plan, t), _timeout, ct);
             var s = await _settings.GetAsync(EquipmentCode);
@@ -42,7 +45,7 @@ public class Resync
         }
         catch (Exception ex)
         {
-            _log.Write(LogKind.Collector, $"재전송 실패 원인={PlcCall.Reason(ex)}");
+            _log.Write(LogKind.Collector, $"재전송 실패 원인={PlcCall.Reason(ex).ReplaceLineEndings(" ")}");
             return false;
         }
     }

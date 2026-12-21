@@ -23,6 +23,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\MesServer\MesServer.csproj" />
+    <!-- FakePlc 도 최상위 Program 을 가지므로 별칭으로 분리(MesServer Program 과 충돌 방지) -->
+    <ProjectReference Include="..\..\src\FakePlc\FakePlc.csproj" Aliases="FakePlcHost" />
   </ItemGroup>
 
 </Project>

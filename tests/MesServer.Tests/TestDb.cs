@@ -16,6 +16,15 @@ public sealed class DbFactAttribute : FactAttribute
 [CollectionDefinition("Db", DisableParallelization = true)]
 public class DbCollection { }
 
+public sealed class DbTheoryAttribute : TheoryAttribute
+{
+    public DbTheoryAttribute()
+    {
+        if (TestDb.ConnectionString is null)
+            Skip = "MES_TEST_DB is not set";
+    }
+}
+
 public static class TestDb
 {
     public static string? ConnectionString => Environment.GetEnvironmentVariable("MES_TEST_DB");

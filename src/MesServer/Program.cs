@@ -25,6 +25,7 @@ builder.Services.AddSingleton<CodeRepository>();
 builder.Services.AddSingleton<CodeNameResolver>();
 builder.Services.AddSingleton<ReadingRepository>();
 builder.Services.AddSingleton<PlanRepository>();
+builder.Services.AddSingleton<SettingRepository>();
 builder.Services.AddSingleton<IPlcClient>(sp =>
 {
     var c = sp.GetRequiredService<IConfiguration>();
@@ -43,6 +44,7 @@ app.MapAuthEndpoints();
 app.MapLatestEndpoints();
 app.MapCodeEndpoints();
 app.MapPlanEndpoints();
+app.MapSettingEndpoints();
 
 app.Run();
 

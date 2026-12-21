@@ -36,12 +36,18 @@ FakePlc (502) <-Modbus TCP- MesServer (5080) <-HTTP /api- MesWeb (Vite 5173)
 
 | 키 | 기본값 | 설명 |
 |---|---|---|
-| `ConnectionStrings:Mes` | `...Password=CHANGE_ME` | MariaDB 연결 문자열. 자리표시자를 실제 값으로 바꾼다(저장소에 커밋하지 않는다). |
+| `ConnectionStrings:Mes` | `...Port=3307;...Password=CHANGE_ME` | MariaDB 연결 문자열. 기본값은 포트 3307을 쓴다. 자리표시자를 실제 값으로 바꾼다. |
 | `Plc:Host` / `Plc:Port` | `127.0.0.1` / `502` | 가짜 PLC 주소 |
 | `Plc:TimeoutMs` | `3000` | PLC 호출 제한 시간 |
 | `Polling:Enabled` | `true` | 폴링 사용 여부 |
 | `Polling:PeriodMs` | `10000` | 폴링 주기 (ms) |
 | `Polling:ReadTimeoutMs` | `3000` | 읽기 제한 시간 (ms, 반드시 주기보다 짧아야 함) |
+
+연결 문자열은 커밋된 `appsettings.json`을 고치지 말고 환경변수 `ConnectionStrings__Mes`로 설정하는 것을 권장한다.
+
+```powershell
+$env:ConnectionStrings__Mes = "Server=<호스트>;Port=<포트>;Database=mes;User=<사용자>;Password=<비밀번호>"
+```
 
 명령줄로도 덮어쓸 수 있다. 예: `dotnet run --project src/MesServer -- --Plc:Port=1502`
 
@@ -68,7 +74,7 @@ FakePlc (502) <-Modbus TCP- MesServer (5080) <-HTTP /api- MesWeb (Vite 5173)
    npm --prefix src/MesWeb run dev
    ```
 
-   터미널에 나온 Vite 주소(보통 http://localhost:5173)를 브라우저로 열고 위에서 INSERT한 계정으로 로그인한다. `/api`는 `http://localhost:5080`으로 프록시된다(다른 서버면 `VITE_API_TARGET` 환경변수).
+   터미널에 나온 Vite 주소(보통 http://localhost:5173)를 브라우저로 열고 위에서 INSERT한 계정으로 로그인한다. `/api`는 `http://localhost:5080`으로 프록시된다(다른 서버면 `VITE_API_TARGET` 환경변수). 웹은 PoC라 Vite 개발 서버로만 실행한다(프로덕션 배포 구성 없음).
 
 ## 포트와 로그
 
@@ -86,6 +92,12 @@ FakePlc (502) <-Modbus TCP- MesServer (5080) <-HTTP /api- MesWeb (Vite 5173)
 ```
 MES_TEST_DB="Server=...;Database=mes_test;User=...;Password=<비밀번호>" dotnet test MesPoc.sln
 npm --prefix src/MesWeb test -- --run
+```
+
+PowerShell:
+
+```powershell
+$env:MES_TEST_DB = "Server=...;Database=mes_test;User=...;Password=<비밀번호>"; dotnet test MesPoc.sln
 ```
 
 `MES_TEST_DB`는 테스트 전용 DB(테이블을 지우고 다시 만든다)를 가리켜야 한다. 값이 없으면 DB 테스트는 건너뛴다. 연동 테스트(`EndToEndTests`)는 로컬 포트 15021을 쓴다.

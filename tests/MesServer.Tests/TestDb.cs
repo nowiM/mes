@@ -13,6 +13,9 @@ public sealed class DbFactAttribute : FactAttribute
     }
 }
 
+[CollectionDefinition("Db", DisableParallelization = true)]
+public class DbCollection { }
+
 public static class TestDb
 {
     public static string? ConnectionString => Environment.GetEnvironmentVariable("MES_TEST_DB");

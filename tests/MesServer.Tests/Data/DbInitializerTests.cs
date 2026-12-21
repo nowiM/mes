@@ -3,6 +3,7 @@ using MesServer.Data;
 
 namespace MesServer.Tests.Data;
 
+[Collection("Db")]
 public class DbInitializerTests
 {
     [DbFact]

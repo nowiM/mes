@@ -82,4 +82,15 @@ public class LogQueueTests : IDisposable
         q.Dispose();
         Assert.Equal(500, File.ReadAllLines(Path_("2026-12-21", "process.txt")).Length);
     }
+
+    [Fact]
+    public void Write_after_dispose_is_ignored()
+    {
+        var q = new LogQueue(_root, () => new DateTime(2026, 12, 21, 10, 0, 0));
+        q.Write(LogKind.Process, "before");
+        q.Dispose();
+        var ex = Record.Exception(() => q.Write(LogKind.Process, "late"));
+        Assert.Null(ex);
+        Assert.Equal(new[] { "[2026-12-21 10:00:00] before" }, File.ReadAllLines(Path_("2026-12-21", "process.txt")));
+    }
 }

@@ -23,7 +23,8 @@ public sealed class LogQueue : IMesLog, IDisposable
     {
         var time = _now();
         try { _queue.Add((kind, time, message)); }
-        catch (InvalidOperationException) { /* 종료 후 쓰기는 무시 */ }
+        catch (ObjectDisposedException) { /* Dispose 뒤 늦은 쓰기(종료 중)는 무시 */ }
+        catch (InvalidOperationException) { /* CompleteAdding 뒤 쓰기는 무시 */ }
     }
 
     private void Run()

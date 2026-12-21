@@ -43,7 +43,7 @@ public class SettingEndpointTests : IAsyncLifetime
         _db = await TestDb.ResetAsync();
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
         {
-            b.UseSetting("ConnectionStrings:Mes", TestDb.ConnectionString!);
+            b.UseMesTestSettings();
             b.ConfigureTestServices(s =>
             {
                 s.RemoveAll<IMesLog>();

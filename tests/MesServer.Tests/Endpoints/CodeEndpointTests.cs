@@ -37,7 +37,7 @@ public class CodeEndpointTests : IAsyncLifetime
     WebApplicationFactory<Program> Build(Action<IServiceCollection>? extra) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
         {
-            b.UseSetting("ConnectionStrings:Mes", TestDb.ConnectionString!);
+            b.UseMesTestSettings();
             b.ConfigureTestServices(s =>
             {
                 s.RemoveAll<IMesLog>();

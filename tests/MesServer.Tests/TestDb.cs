@@ -45,3 +45,12 @@ public static class TestDb
         return db;
     }
 }
+
+public static class TestHostSettings
+{
+    /// <summary>테스트 DB 연결 문자열을 넣고 폴링 워커를 끈다(가짜 PLC 호출 수 검증이 폴링에 흔들리지 않게).</summary>
+    public static Microsoft.AspNetCore.Hosting.IWebHostBuilder UseMesTestSettings(
+        this Microsoft.AspNetCore.Hosting.IWebHostBuilder b, bool pollingEnabled = false) =>
+        b.UseSetting("ConnectionStrings:Mes", TestDb.ConnectionString!)
+         .UseSetting("Polling:Enabled", pollingEnabled ? "true" : "false");
+}

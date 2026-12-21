@@ -5,3 +5,4 @@ log/
 .superpowers/
 *.xlsx
 ~$*
+plc-data/

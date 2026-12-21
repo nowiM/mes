@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FakePlc.Core", "src\FakePlc
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FakePlc.Tests", "tests\FakePlc.Tests\FakePlc.Tests.csproj", "{36617460-40AE-4F89-9036-BD40EB7420AB}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FakePlc", "src\FakePlc\FakePlc.csproj", "{C7B3D124-3B40-432A-A0B9-4D0031F0451F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -43,6 +45,18 @@ Global
 		{36617460-40AE-4F89-9036-BD40EB7420AB}.Release|x64.Build.0 = Release|Any CPU
 		{36617460-40AE-4F89-9036-BD40EB7420AB}.Release|x86.ActiveCfg = Release|Any CPU
 		{36617460-40AE-4F89-9036-BD40EB7420AB}.Release|x86.Build.0 = Release|Any CPU
+		{C7B3D124-3B40-432A-A0B9-4D0031F0451F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C7B3D124-3B40-432A-A0B9-4D0031F0451F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C7B3D124-3B40-432A-A0B9-4D0031F0451F}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{C7B3D124-3B40-432A-A0B9-4D0031F0451F}.Debug|x64.Build.0 = Debug|Any CPU
+		{C7B3D124-3B40-432A-A0B9-4D0031F0451F}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{C7B3D124-3B40-432A-A0B9-4D0031F0451F}.Debug|x86.Build.0 = Debug|Any CPU
+		{C7B3D124-3B40-432A-A0B9-4D0031F0451F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C7B3D124-3B40-432A-A0B9-4D0031F0451F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C7B3D124-3B40-432A-A0B9-4D0031F0451F}.Release|x64.ActiveCfg = Release|Any CPU
+		{C7B3D124-3B40-432A-A0B9-4D0031F0451F}.Release|x64.Build.0 = Release|Any CPU
+		{C7B3D124-3B40-432A-A0B9-4D0031F0451F}.Release|x86.ActiveCfg = Release|Any CPU
+		{C7B3D124-3B40-432A-A0B9-4D0031F0451F}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -50,5 +64,6 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{BCAC0D54-1D41-4122-8D98-B4538BF5760F} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{36617460-40AE-4F89-9036-BD40EB7420AB} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{C7B3D124-3B40-432A-A0B9-4D0031F0451F} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal

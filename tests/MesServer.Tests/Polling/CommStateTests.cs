@@ -62,4 +62,20 @@ public class CommStateTests
         for (int i = 0; i < 9; i++) s.OnFailure();
         Assert.False(s.IsDown);
     }
+
+    [Fact]
+    public void Snapshot_reflects_state_consistently()
+    {
+        var s = new CommState();
+        var a = s.Snapshot();
+        Assert.True(a.IsDown);
+        Assert.Null(a.LastReading);
+        Assert.Null(a.LastReceivedAt);
+
+        s.OnSuccess(R, T);
+        var b = s.Snapshot();
+        Assert.False(b.IsDown);
+        Assert.Equal(R, b.LastReading);
+        Assert.Equal(T, b.LastReceivedAt);
+    }
 }

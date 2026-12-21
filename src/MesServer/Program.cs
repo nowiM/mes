@@ -1,6 +1,9 @@
 using MesServer.Auth;
 using MesServer.Data;
+using MesServer.Endpoints;
 using MesServer.Logging;
+using MesServer.Polling;
+using MesServer.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +19,10 @@ builder.Services.AddSingleton<IMesLog>(sp =>
 builder.Services.AddSingleton<UserRepository>();
 builder.Services.AddSingleton<SessionRepository>();
 builder.Services.AddSingleton<AuthService>();
+builder.Services.AddSingleton<CommState>();
+builder.Services.AddSingleton<CodeRepository>();
+builder.Services.AddSingleton<CodeNameResolver>();
+builder.Services.AddSingleton<ReadingRepository>();
 
 var app = builder.Build();
 
@@ -23,6 +30,7 @@ await app.Services.GetRequiredService<DbInitializer>().InitializeAsync();
 
 app.UseMiddleware<SessionMiddleware>();
 app.MapAuthEndpoints();
+app.MapLatestEndpoints();
 
 app.Run();
 

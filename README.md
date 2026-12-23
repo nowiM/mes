@@ -76,6 +76,8 @@ $env:ConnectionStrings__Mes = "Server=<호스트>;Port=<포트>;Database=mes;Use
 
    터미널에 나온 Vite 주소(보통 http://localhost:5173)를 브라우저로 열고 위에서 INSERT한 계정으로 로그인한다. `/api`는 `http://localhost:5080`으로 프록시된다(다른 서버면 `VITE_API_TARGET` 환경변수). 웹은 PoC라 Vite 개발 서버로만 실행한다(프로덕션 배포 구성 없음).
 
+모니터링 화면의 3D 공장은 WebGL2로 그린다. 프레스가 아래부터 파랗게 차오른 높이가 생산 달성률(생산수량/목표수량)이고, 슬라이드는 현재 SPM 속도로 움직인다(72 SPM 초과는 72로 표시). WebGL2를 쓸 수 없는 PC에서는 3D 없이 데이터 박스만 나온다. 테마와 사이드바 상태는 브라우저에 저장된다.
+
 ## 포트와 로그
 
 | 프로그램 | 포트 |

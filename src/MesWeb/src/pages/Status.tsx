@@ -33,13 +33,13 @@ export default function Status() {
   const comm = data?.commStatus === 'OK' ? '정상' : '통신 끊김';
 
   return (
-    <section>
+    <section className="page">
       <h2>수신 상태</h2>
-      <dl>
+      <dl className="status-list">
         <dt>마지막 수신 시각</dt>
         <dd data-testid="last">{last}</dd>
         <dt>통신 상태</dt>
-        <dd data-testid="comm">{comm}</dd>
+        <dd data-testid="comm" data-ok={data?.commStatus === 'OK'}>{comm}</dd>
       </dl>
     </section>
   );

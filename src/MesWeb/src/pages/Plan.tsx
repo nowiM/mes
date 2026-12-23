@@ -146,33 +146,34 @@ export default function Plan() {
   }
 
   return (
-    <div>
+    <div className="page">
       <h2>생산 계획</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>행</th>
-            <th>시작</th>
-            <th>종료</th>
-            <th>제품</th>
-            <th>목표수량</th>
-            <th>삭제</th>
-            <th>오류</th>
+      <div className="table-wrap">
+      <table role="table" className="plan-table">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader">행</th>
+            <th role="columnheader">시작</th>
+            <th role="columnheader">종료</th>
+            <th role="columnheader">제품</th>
+            <th role="columnheader">목표수량</th>
+            <th role="columnheader">삭제</th>
+            <th role="columnheader">오류</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {rows.map((r, i) => {
             const n = i + 1;
             return (
-              <tr key={i}>
-                <td>{n}</td>
-                <td>
+              <tr role="row" key={i}>
+                <td role="cell" data-label="행">{n}</td>
+                <td role="cell" data-label="시작">
                   <input aria-label={`시작 ${n}`} type="text" value={r.start} onChange={(e) => update(i, { start: e.target.value })} />
                 </td>
-                <td>
+                <td role="cell" data-label="종료">
                   <input aria-label={`종료 ${n}`} type="text" value={r.end} onChange={(e) => update(i, { end: e.target.value })} />
                 </td>
-                <td>
+                <td role="cell" data-label="제품">
                   <select
                     aria-label={`제품 ${n}`}
                     value={String(r.productCode)}
@@ -192,7 +193,7 @@ export default function Plan() {
                     ))}
                   </select>
                 </td>
-                <td>
+                <td role="cell" data-label="목표수량">
                   <input
                     aria-label={`목표수량 ${n}`}
                     type="number"
@@ -201,25 +202,28 @@ export default function Plan() {
                     onChange={(e) => update(i, { targetQty: e.target.value })}
                   />
                 </td>
-                <td>
-                  <button type="button" aria-label={`행 ${n} 삭제`} onClick={() => removeRow(i)}>
+                <td role="cell" data-label="삭제">
+                  <button type="button" className="danger" aria-label={`행 ${n} 삭제`} onClick={() => removeRow(i)}>
                     행 삭제
                   </button>
                 </td>
-                <td data-testid={`row-error-${n}`}>{rowErrors[i] ?? ''}</td>
+                <td role="cell" data-label="오류" className="row-error" data-testid={`row-error-${n}`}>{rowErrors[i] ?? ''}</td>
               </tr>
             );
           })}
         </tbody>
       </table>
+      </div>
+      <div className="page-actions">
       <button type="button" onClick={addRow} disabled={!loaded || rows.length >= MAX_ROWS}>
         행 추가
       </button>
-      <button type="button" onClick={() => void save()} disabled={!loaded || saving}>
+      <button type="button" className="primary" onClick={() => void save()} disabled={!loaded || saving}>
         저장
       </button>
-      {pageError && <p role="alert">{pageError}</p>}
-      {success && <p role="status">저장되었습니다.</p>}
+      </div>
+      {pageError && <p role="alert" className="notice notice-error">{pageError}</p>}
+      {success && <p role="status" className="notice notice-ok">저장되었습니다.</p>}
     </div>
   );
 }

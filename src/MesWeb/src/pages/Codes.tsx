@@ -106,11 +106,11 @@ export default function Codes() {
   }
 
   return (
-    <section>
+    <section className="page">
       <h2>코드 관리</h2>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert" className="notice notice-error">{error}</p>}
 
-      <form onSubmit={create}>
+      <form className="form-row" onSubmit={create}>
         <label>
           종류
           <select value={codeType} onChange={(e) => setCodeType(e.target.value as 'EQUIPMENT' | 'PRODUCT')}>
@@ -130,11 +130,11 @@ export default function Codes() {
           품번
           <input value={partNo} disabled={codeType === 'EQUIPMENT'} onChange={(e) => setPartNo(e.target.value)} />
         </label>
-        <button type="submit">등록</button>
+        <button type="submit" className="primary">등록</button>
       </form>
 
       {editing && (
-        <form onSubmit={save}>
+        <form className="form-row form-edit" onSubmit={save}>
           <label>
             수정 종류
             <input value={editing.codeType} disabled readOnly />
@@ -155,35 +155,36 @@ export default function Codes() {
               onChange={(e) => setEditPartNo(e.target.value)}
             />
           </label>
-          <button type="submit">저장</button>
+          <button type="submit" className="primary">저장</button>
           <button type="button" onClick={() => setEditing(null)}>
             취소
           </button>
         </form>
       )}
 
-      <table>
-        <thead>
-          <tr>
-            <th>종류</th>
-            <th>코드값</th>
-            <th>이름</th>
-            <th>품번</th>
-            <th>관리</th>
+      <div className="table-wrap">
+      <table role="table" className="code-table">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader">종류</th>
+            <th role="columnheader" className="num">코드값</th>
+            <th role="columnheader">이름</th>
+            <th role="columnheader">품번</th>
+            <th role="columnheader">관리</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {items.map((item) => (
-            <tr key={`${item.codeType}-${item.codeValue}`}>
-              <td>{TYPE_LABEL[item.codeType] ?? item.codeType}</td>
-              <td>{item.codeValue}</td>
-              <td>{item.name || `미등록(${item.codeValue})`}</td>
-              <td>{item.partNo ?? '-'}</td>
-              <td>
+            <tr role="row" key={`${item.codeType}-${item.codeValue}`}>
+              <td role="cell" data-label="종류">{TYPE_LABEL[item.codeType] ?? item.codeType}</td>
+              <td role="cell" data-label="코드값" className="num">{item.codeValue}</td>
+              <td role="cell" data-label="이름">{item.name || `미등록(${item.codeValue})`}</td>
+              <td role="cell" data-label="품번">{item.partNo ?? '-'}</td>
+              <td role="cell" data-label="관리" className="actions">
                 <button type="button" aria-label={`수정 ${item.codeType} ${item.codeValue}`} onClick={() => startEdit(item)}>
                   수정
                 </button>
-                <button type="button" aria-label={`삭제 ${item.codeType} ${item.codeValue}`} onClick={() => void remove(item)}>
+                <button type="button" className="danger" aria-label={`삭제 ${item.codeType} ${item.codeValue}`} onClick={() => void remove(item)}>
                   삭제
                 </button>
               </td>
@@ -191,6 +192,7 @@ export default function Codes() {
           ))}
         </tbody>
       </table>
+      </div>
     </section>
   );
 }

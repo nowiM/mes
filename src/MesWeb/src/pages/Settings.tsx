@@ -11,11 +11,11 @@ interface SettingsDto {
 type Field = keyof SettingsDto;
 type Form = Record<Field, string>;
 
-const FIELDS: { key: Field; label: string; min: number; max: number }[] = [
-  { key: 'n', label: 'N', min: 1, max: 1000 },
-  { key: 'm', label: 'M(분)', min: 1, max: 1440 },
-  { key: 'k', label: 'K(분)', min: 1, max: 1440 },
-  { key: 'targetSpm', label: '목표 SPM', min: 1, max: 60000 },
+const FIELDS: { key: Field; label: string; help: string; min: number; max: number }[] = [
+  { key: 'n', label: 'N', help: '가동 중 1초마다 늘어나는 생산수량', min: 1, max: 1000 },
+  { key: 'm', label: 'M(분)', help: '한 번에 이어서 가동하는 시간', min: 1, max: 1440 },
+  { key: 'k', label: 'K(분)', help: '가동 후 멈춰 있는 시간', min: 1, max: 1440 },
+  { key: 'targetSpm', label: '목표 SPM', help: '분당 스트로크 목표값', min: 1, max: 60000 },
 ];
 
 const LOAD_ERROR = '설정을 불러오지 못했습니다.';
@@ -99,22 +99,37 @@ export default function Settings() {
   }
 
   return (
-    <div>
+    <div className="page">
       <h2>설비 설정</h2>
-      {FIELDS.map((f) => (
-        <div key={f.key}>
-          <label>
-            {f.label}
-            <input type="number" value={form[f.key]} onChange={(e) => change(f.key, e.target.value)} />
-          </label>
-          <span data-testid={`error-${f.key.toLowerCase()}`}>{errors[f.key] ?? ''}</span>
-        </div>
-      ))}
-      <button type="button" onClick={() => void save()} disabled={saving || !loaded}>
-        저장
-      </button>
-      {pageError && <p role="alert">{pageError}</p>}
-      {success && <p role="status">저장되었습니다.</p>}
+      <div className="settings-list">
+        {FIELDS.map((f) => (
+          <div key={f.key} className="setting">
+            <label>
+              {f.label}
+              <input
+                type="number"
+                aria-describedby={`help-${f.key}`}
+                aria-invalid={errors[f.key] !== undefined}
+                value={form[f.key]}
+                onChange={(e) => change(f.key, e.target.value)}
+              />
+            </label>
+            <p id={`help-${f.key}`}>
+              {f.help}, {f.min.toLocaleString('en-US')}~{f.max.toLocaleString('en-US')}
+            </p>
+            <span className="row-error" data-testid={`error-${f.key.toLowerCase()}`}>
+              {errors[f.key] ?? ''}
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className="page-actions">
+        <button type="button" className="primary" onClick={() => void save()} disabled={saving || !loaded}>
+          저장
+        </button>
+      </div>
+      {pageError && <p role="alert" className="notice notice-error">{pageError}</p>}
+      {success && <p role="status" className="notice notice-ok">저장되었습니다.</p>}
     </div>
   );
 }

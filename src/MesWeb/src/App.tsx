@@ -6,20 +6,16 @@ import Codes from './pages/Codes';
 import Plan from './pages/Plan';
 import Settings from './pages/Settings';
 import Status from './pages/Status';
-import NavBar, { MENU, type PageKey } from './components/NavBar';
+import NavBar, { type PageKey } from './components/NavBar';
+import { useTheme } from './lib/theme';
 
 const EXPIRED = '로그인이 만료되었습니다.';
-
-// Placeholder pages: later tasks (21~23) replace these with real screens.
-function Placeholder({ page }: { page: PageKey }) {
-  const label = MENU.find((m) => m.key === page)!.label;
-  return <h2>{label}</h2>;
-}
 
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(false);
   const [notice, setNotice] = useState<string | undefined>(undefined);
   const [page, setPage] = useState<PageKey>('monitor');
+  const [theme, toggleTheme] = useTheme();
   const loggedInRef = useRef(false);
 
   function updateLoggedIn(value: boolean) {
@@ -51,6 +47,8 @@ export default function App() {
     return (
       <Login
         notice={notice}
+        theme={theme}
+        onToggleTheme={toggleTheme}
         onLoggedIn={() => {
           setNotice(undefined);
           setPage('monitor');
@@ -61,10 +59,14 @@ export default function App() {
   }
 
   return (
-    <div>
-      <NavBar current={page} onSelect={setPage} onLogout={logout} />
-      <main>
-        {page === 'monitor' ? <Monitor /> : page === 'codes' ? <Codes /> : page === 'plan' ? <Plan /> : page === 'settings' ? <Settings /> : page === 'status' ? <Status /> : <Placeholder page={page} />}
+    <div className="shell">
+      <NavBar current={page} theme={theme} onSelect={setPage} onToggleTheme={toggleTheme} onLogout={logout} />
+      <main className="content">
+        {page === 'monitor' && <Monitor theme={theme} />}
+        {page === 'codes' && <Codes />}
+        {page === 'plan' && <Plan />}
+        {page === 'settings' && <Settings />}
+        {page === 'status' && <Status />}
       </main>
     </div>
   );

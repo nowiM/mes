@@ -8,3 +8,5 @@ log/
 plc-data/
 dist/
 *.tsbuildinfo
+.env
+.env.*
